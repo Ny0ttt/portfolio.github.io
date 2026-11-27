@@ -1,0 +1,47 @@
+---
+title: "Building Kitto, Part 1: Getting Two Apps to Talk"
+description: "The first stage of Kitto, my one-AI-for-all-my-apps idea: Buckt exposes its tools over Binder, only apps signed with my key can connect, and it answers even when it's closed."
+createdAt: 2026-11-27
+tags:
+  - android
+---
+
+## Why
+
+I have this idea of building a home automation system that can help with my efficiency while I'm at home. I have all these ideas to put in it, like credit card planning and a scheduling system, a home food stock calculator, a task / grocery list generator, and a lot more. I have tested lots of ways, especially relying on the AI's memory, and it does not come out accurate. So I came up with an idea, with the mindset that AI never replaces apps, it just makes them better. So incorporating a single AI that has control over several stable, coded apps will make my mission possible.
+
+I never thought about one AI per app, because that's what makes the app look good, but it's not really practical, as my apps are all separate. That's why I designed an AI to have control over lots of apps.
+
+## How the apps talk
+
+Buckt does not talk to other apps directly. The idea is that these apps stay as they are, serving the purpose they were built for. The way these apps sync indirectly with each other is by having one client, in this case, our AI. Each app prepares and serves what the AI asks for, and the AI helps synchronize all of them on their behalf.
+
+So how does it all communicate? Firstly, on the side of the individual apps, each app declares and advertises its available tools through a service in the system. This makes it possible for the AI to connect and use the tools later, when it is added. The AI we build then finds them through the system and connects to them through Binder, Android's built-in way for apps to call each other natively. So, the AI sends a request to the tool, and the tool comes back with an answer in JSON. That's the idea.
+
+## Who's allowed in
+
+So how did we manage to do this? While running apps should each be in their own sandbox, I figured out that there is a way for two apps to communicate with each other. This was the core question mark I had at the start of this project. Thankfully, we managed to make it happen.
+
+Building an app uses a key, stored in a keystore, which signs the app when we build one. Reading the book *Inside the Android OS* confirmed that by having a signature permission set up, it is possible to restrict that connection to apps that have the same key.
+
+How this key works is that one app is built with a key, and the other app should have the same key. With the signature permission set up, Android lets those apps connect, and Buckt also checks the caller's key again in its own code before answering.
+
+I have verified this by testing an app with the wrong key, and it was refused. Only with the right key does it get to connect.
+
+## Answering while closed
+
+This part was mostly trial and error. I'd faced this kind of problem before, with background services and foreground apps, when I built an app with notifications. That experience taught me how important testing is, across different test cases, to make sure it works on demo day.
+
+Buckt is a React Native app I built earlier this year. Its logic lives in JavaScript, which normally only runs while the app is open. By moving some of its functions out of the screens and into places that can run on their own, the logic can run as a background JavaScript task, so the AI can call it at any time. Even when the app is closed, the call starts Buckt back up in the background and runs the logic.
+
+From fully closed, a call takes about 1.5 seconds. When Buckt is already running, it takes about 1 second. If Buckt doesn't answer within 15 seconds, the call fails instead of hanging.
+
+## What's next
+
+So far the app calling Buckt is a test app. Next, I'm adding Claude, so the AI itself picks which tool to call.
+
+Welp, with this being an exciting exploration, I will continue building this whole app suite. For now, the idea is a home system, with an ESP32 later for voice capture and stuff. Hopefully this project will help me land my dream job? Who knowsss.
+
+Alright everyone, thanks for reading the log. I really appreciate you reading this. Drop a hi, drop a good luck for me!
+
+P.S. I can really do this because I recently bought a new phone, so my old, strong POCO X3 NFC, which has been really good to me for 6 years, is now the phone I show off my creativity on. Sponsor me a device like a laptop and see what I can do with it! Sadly, money is a luxury in learning, to cover expenses, warranties, trial phases for clouds and stuff. I can't afford to chase cloud tech; that's kinda too expensive for servers and stuff. So I settle for Android, I guess?

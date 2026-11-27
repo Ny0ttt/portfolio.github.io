@@ -4,7 +4,7 @@
 		"duration": "Mar 2022 – Aug 2022",
 		"company": "Olive Intelligence Management",
 		"title": "Jr. Software Developer",
-		"description": "Built a room booking system and PDF generation features using Laravel. First professional role — full-stack across the whole SDLC."
+		"description": "My first professional role, joining right after my diploma through a friend's referral. Built an asset booking system and PDF generation features in Laravel, working full-stack across the SDLC alongside senior engineers on large government projects. This role built a strong foundation for my career."
 	},
 	{
 		"id": 2,
@@ -18,7 +18,7 @@
 		"duration": "Aug 2024",
 		"company": "Pakar Scieno TW Sdn Bhd",
 		"title": "Programmer (Volunteer)",
-		"description": "Built a CCTV live streaming module using ASP.NET and Frigate NVR, then refactored the frontend to Vue.js."
+		"description": "My first time working with .NET. Built a CCTV live streaming module using ASP.NET and Frigate NVR, then refactored the frontend to Vue.js. Working in a compiled, strongly typed stack took me closer to the system level than my earlier PHP work."
 	},
 	{
 		"id": 4,
@@ -29,9 +29,24 @@
 	},
 	{
 		"id": 5,
+		"duration": "Oct 2024 – Mar 2025",
+		"company": "Universiti Teknologi Malaysia (MJIIT)",
+		"title": "Final Year Project: Smart Lab Facility Operation Portal",
+		"tag": "Academic",
+		"description": "A microservice portal for a university lab, integrating door access, CCTV with AI object detection (Frigate+), and a custom computer access system. Built with .NET Core, MySQL and Docker. Passed UAT at 95% and was approved by stakeholders."
+	},
+	{
+		"id": 6,
 		"duration": "Aug 2025 – Feb 2026",
 		"company": "Mimos Services Sdn Bhd",
 		"title": "IT Intern",
 		"description": "Led project architecture and built N8N automation pipelines. Handled GCP and Firebase deployment with Docker and Ngrok."
+	},
+	{
+		"id": 7,
+		"duration": "Apr 2026 – Present",
+		"company": "Techninier",
+		"title": "Software Developer",
+		"description": "Develop and maintain a document administration portal in Laravel. Upgraded the system to Laravel 13, and built a lightweight PDF conversion tool to automate part of the document workflow."
 	}
 ]

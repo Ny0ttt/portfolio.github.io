@@ -50,6 +50,7 @@ const roles = [...work].sort((a, b) => b.data.id - a.data.id);
 						<li class="role">
 							<span class="label role-when">{role.data.duration}</span>
 							<div>
+								{role.data.tag && <p class="label label--accent role-tag">[{role.data.tag}]</p>}
 								<h2 class="role-title">{role.data.title}</h2>
 								<p class="role-company mono">{role.data.company}</p>
 								<p class="role-desc">{role.data.description}</p>
@@ -135,6 +136,10 @@ const roles = [...work].sort((a, b) => b.data.id - a.data.id);
 
 	.role-title {
 		font-size: 21px;
+	}
+
+	.role-tag {
+		margin-bottom: 4px;
 	}
 
 	.role-company {

@@ -44,6 +44,8 @@ const workExperience = defineCollection({
 		company: z.string(),
 		duration: z.string(),
 		description: z.string(),
+		/** Optional marker for non-employment entries, e.g. "Academic". */
+		tag: z.string().optional(),
 	}),
 });
 
