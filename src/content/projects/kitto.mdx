@@ -1,0 +1,158 @@
+---
+title: Kitto — An AI Assistant That Drives My Own Apps
+description: An Android assistant that reads and writes data inside my own apps (Buckt and Cleo) over Binder, asks before every change, and answers by voice as the phone's assistant.
+date: 2026-11-12
+info:
+  - text: "Kotlin · Claude API · Android Binder (AIDL) · Firebase"
+    icon:
+      type: lucide
+      name: layers
+  - text: "Android, sideloaded (family + testers)"
+    icon:
+      type: lucide
+      name: smartphone
+  - text: "Talks to 2 apps: Buckt (React Native) + Cleo (Flutter)"
+    icon:
+      type: lucide
+      name: blocks
+problem: "Phone assistants can't touch the data inside my own apps. Each app is its own island."
+built: "A Claude-powered assistant that calls Buckt and Cleo directly over Binder, asks before any change, and works by voice as the phone's assistant."
+result: "Reads and writes in two apps on different stacks, by voice, for about $0.0002 a question."
+---
+
+{/* DRAFT (Anyit0, 2026-12-03). "Why I Built It" and "Next" are Ny0t's (2026-12-05/06). The rest is the technical draft for him to edit. */}
+
+## Why I Built It
+
+I am curious about something. Since I have been developing single apps again and again, I have this one idea
+that I think would be cool: discovering the communication between two apps locally, through the Android system.
+
+With my existing usable apps, I decided to make another app that acts as a master of those apps. This master
+should allow me to interact with multiple apps through a single app. Not only that, I also designed it to be
+intelligent, so we could chat with it like we normally do.
+
+## Demo
+
+<video
+  controls
+  muted
+  playsinline
+  preload="metadata"
+  poster="/portfolio/video/kitto-demo.jpg"
+  width="720"
+  height="1600"
+  style={{ maxWidth: "360px", display: "block", marginInline: "auto" }}
+  aria-label="Kitto reading and writing data in Buckt and Cleo, then each app showing the result"
+>
+  <source src="/portfolio/video/kitto-demo.webm" type="video/webm" />
+  <source src="/portfolio/video/kitto-demo.mp4" type="video/mp4" />
+</video>
+
+Four real requests on my phone. After each change I open the app itself, so you can see the record really
+changed (or, after Deny, didn't). Buckt shows as "Salaryman", its name on Google Play.
+
+## How It Works
+
+```text
+  me, by voice or text
+           │
+           ▼
+  ┌─────────────────┐
+  │      Kitto      │
+  │  tools · gate   │
+  └──┬───────────┬──┘
+     │ HTTPS     │ Binder (AIDL),
+     ▼           │ my signed apps only
+  my backend     ├───────────┐
+  sign-in,       ▼           ▼
+  App Check,   Buckt        Cleo
+  limits       React        Flutter
+     │         Native
+     ▼         budgets      cleaning
+  Claude       & spends     spots
+```
+
+**The apps describe themselves.** Each app adds a small Binder service with just two calls: "list your
+tools" and "call this tool". It's the same idea as MCP's `tools/list` and `tools/call`, but between apps on
+the phone. Kitto finds the apps that offer it, reads their tool lists, and hands them to Claude.
+
+**The apps keep their own logic.** Kitto never touches an app's database. When Claude wants to log a
+spend, Kitto asks Buckt to do it, and Buckt runs the same code its own screens use. So the app's rules
+(budgets, due dates) always apply.
+
+**Claude picks the app.** "Spent RM5 on teh tarik" goes to Buckt, "I cleaned the stove" goes to Cleo. I don't
+name the app.
+
+**Two different stacks.** Buckt is React Native, so its tools run as a headless JS task that works even when
+the app is closed. Cleo is Flutter. Both speak the same protocol, which is the point: Kitto is a platform, not
+a Buckt add-on.
+
+**It's the phone's assistant.** Kitto registers as Android's digital assistant, so a long-press on Home opens
+it and it listens straight away. No root, no custom ROM.
+
+## Asks Before It Acts
+
+Reading is free. Anything that changes data goes through three checks:
+
+1. **The app decides what's a write.** Each tool is marked read-only or not by the app, not by Claude.
+2. **I tap Allow.** Kitto shows what will happen, from the real arguments ("log_transaction in buckt · expense ·
+   5 · Teh tarik · Food"). Deny means nothing is sent.
+3. **The app checks the tap happened.** An Allow tap creates a one-time ticket that goes with the call.
+   Buckt and Cleo refuse a write without a fresh ticket, and each ticket works once. So even a bug in Kitto
+   can't write without my tap.
+
+Only apps signed with my key can connect at all (a `signature` permission plus a caller check on every call).
+
+## Running It for Real
+
+- **No API key in the app.** Kitto talks to my own backend, a Cloud Function, which holds the Claude key.
+- **Invited people only.** Google sign-in, App Check, and an allowlist for family and a few testers.
+- **Limits:** 50 questions per person per day, 20 per minute.
+- **Cost:** about **$0.0002 a question** on Claude Haiku. Prompt caching made it about 65% cheaper.
+- **Privacy:** a notice in English and Malay inside the app (PDPA), including that voice input may go to Google's speech service.
+
+Measured on my phone (Poco X3 NFC), against the Google app:
+
+| | Kitto | Google app |
+|---|---|---|
+| Installed size | ≈ 11 MB (3.7 MB APK) | ≈ 817 MB |
+| Idle memory | 12–15 MB | ≈ 30 MB (assistant process) |
+| Idle battery | 0.005 mAh/h | 0.046 mAh/h |
+
+A question takes about 1 s to start answering when things are warm, and about 2.5 s in the worst case
+(backend asleep, sign-in token expired). That used to be 7.5 s; Kitto now wakes the backend when the chat opens.
+Long chats get summarised in the background after 20 questions, so each request stays small.
+
+## Timeline
+
+| When | What |
+|---|---|
+| Nov 12 | Idea and architecture |
+| Nov 13–18 | The protocol: Buckt exposes its tools over Binder, no AI yet |
+| Nov 19–24 | Claude in the loop: read tools, then the first write behind the Allow/Deny gate |
+| Nov 25 | Cleo joins: a Flutter app on the same protocol |
+| Nov 26–27 | Phone assistant: long-press Home, voice, streaming replies |
+| Nov 27–28 | Hardening: backend, sign-in, limits, confirmation tickets, privacy notice |
+| Nov 30 – Dec 1 | Performance: smaller app, fast first question, chat summaries |
+
+## Next
+
+I am obsessed with the autonomy of daily activities. I am a daily public transport commuter, so I have thought of
+a GPS-based alarm, arriving home and having my machines power on by themselves, and lots of other stuff. These are
+feasible, but even more effective when we have a broader layer of human-computer interaction (HCI) that helps us
+interact with these apps daily. An all-in-one app could be a solution, but I am imagining more flexibility. Any app
+should be able to be interacted with.
+
+(Moreover, I am experienced enough to say that an all-in-one app is a headache when you try to use different
+designs and different models of systems. One rule is forced to be followed by the others.)
+
+The broader layer that I mention is, the obvious answer, AI. Building an AI that can interact with other apps is
+very effective.
+
+- More of my own apps on the same protocol.
+- Kitto as the AI layer of Detach, my set of companion apps.
+
+## Read More
+
+- [Building Kitto, Part 1: Getting Two Apps to Talk](/portfolio/blog/building-kitto-part-1)
+- [Building Kitto, Part 2: Becoming the Assistant](/portfolio/blog/building-kitto-part-2)

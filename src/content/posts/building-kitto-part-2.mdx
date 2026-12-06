@@ -1,0 +1,47 @@
+---
+title: "Building Kitto, Part 2: Becoming the Assistant"
+description: "The second stage of Kitto: Claude picks which app to use, writes wait for my tap, a Flutter app joins in, and it takes voice, in English for now."
+createdAt: 2026-11-27
+tags:
+  - android
+---
+
+## What it does now
+
+Kitto now plays the role of an AI assistant on Android. It is powered by a couple of apps, currently only two: a spending tracker and a home care tracker. The apps will keep growing, to touch more and more effective scopes in human lives. My bad, I'm developing it the way I think is achievable, and in the direction of what I want to automate in my home. More and more apps will be developed, but to use them, you either open the app itself, or you just call Kitto.
+
+Kitto is a random name I remember giving to an insect I saw when I was a kid. I don't really have any other name, but we will start with this.
+
+## Giving it a brain
+
+Remember the P.S. in Part 1, where I said I can't afford cloud stuff? Yes, it was not affordable, but I went and bought the credit anyway.
+
+In Part 1 of developing Kitto, seeing it able to pick up tools/functions from another app was already impressive. This time, Kitto is able to understand which app it needs to use when instructed by a human. I'm really impressed with how it has gone so far.
+
+Of all the actions Kitto is able to pull, I still want to keep control over what actually gets written. This is one of the things I'm most confident about in this project: users stay in control of what's happening, with a much simpler interaction, a click of a button.
+
+## A second app
+
+Kitto can now talk to two different apps. The second one is an old app I built for scheduling home cleaning habits, called Cleo. Buckt is React Native; Cleo is Flutter.
+
+On Android, every app, Flutter or not, has a native Kotlin layer underneath. So I added the same pieces Buckt has: a Kotlin service that advertises Cleo's tools to the system, with the same signature check guarding who's allowed in.
+
+The tricky part is that Cleo's logic lives in Dart, not Kotlin. When Kitto calls a tool, the service starts a background Flutter engine. Think of it as Cleo running without its screen. Some rewriting was needed for that, so I moved the logic out of the screens into its own service that both the screen and Kitto can call.
+
+Coming after Buckt made it a little challenge rather than a big one. The pattern was already proven, so it was mostly translating it to Flutter.
+
+## Becoming the assistant
+
+Next up is voice interpretation. I feel like this is my version of Google Assistant, which I enjoyed back when I used it, right before I saw Samsung's Circle to Search and add-to-calendar features, which really got me jealous with my old phone. I still think it should be doable, but the old phone is not getting any updates anymore, I guess.
+
+Voice input using Google's voice processor is impressive too. I speak decent English, and it picked up my words so well. I don't really need to spell it out for the voice input; it's just natural. But it still does not work with the Malay language, not yet.
+
+The funny part is that I tried to say "singki dapur", which means kitchen sink in English, but Google's speech recognition heard it as "sinking the poo", which is still impressive, given that it was only listening for English!
+
+## What's next
+
+I have a different philosophy about how the world of tech is evolving now. Currently, I am taking inspiration from different people, and I am leaning towards community-based development, where people build on each other's work: software, apps, IoT.
+
+The current situation of Kitto is that it now lives on Android, making use of its friends to work efficiently. It could be much more, and it could be focused on a specific domain. Currently, I am looking to widen the apps' scope, probably plant care, a recipe book and many more. But I could also focus more on the accessibility of this AI, deploying it into various spots in the house. I could also focus on one platform where it can create apps just by talking to the AI, without actually waiting for me to deploy the apps.
+
+Wish me luck getting a higher-paying job so I can continue doing this stuff for fun. Hehe.
