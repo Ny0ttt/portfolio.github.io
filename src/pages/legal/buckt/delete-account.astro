@@ -1,0 +1,73 @@
+---
+import "../../../styles/prose.css";
+
+import MetaGrid from "../../../components/MetaGrid.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { base } from "../../../utils/url";
+
+// Account deletion page for Salaryman (formerly Buckt), linked from Google Play and the privacy policy.
+const contact = "ameerul.bess@gmail.com";
+const subject = "Delete my Salaryman account";
+const meta = [
+	{ label: "App", value: "Salaryman" },
+	{ label: "Company", value: "Navitech" },
+	{ label: "Contact", value: contact, href: `mailto:${contact}?subject=${encodeURIComponent(subject)}` },
+];
+---
+
+<Layout title="Delete your Salaryman account" description="How to delete your Salaryman account and all its data.">
+	<article class="wrap">
+		<header class="page-head">
+			<p class="label label--accent">Legal · Salaryman</p>
+			<h1 class="page-title">Delete your Salaryman account.</h1>
+			<MetaGrid items={meta} min={180} />
+		</header>
+
+		<div class="prose no-numbers legal-body">
+			<h2>In the app (fastest)</h2>
+			<p>
+				Open Salaryman → <strong>Settings</strong> → <strong>Delete account</strong> → confirm. Your account, budgets,
+				spending, commitments, income, monthly summaries, feedback and screenshots are deleted straight away.
+			</p>
+			<p>
+				For your security, the app may ask you to sign out and sign back in first if you last signed in more than a
+				few minutes ago.
+			</p>
+
+			<h2>Without the app</h2>
+			<p>
+				Email <a href={`mailto:${contact}?subject=${encodeURIComponent(subject)}`}>{contact}</a> from the email address
+				you use for Salaryman, with the subject "{subject}". We will delete your account and all its data within 7
+				days and confirm by email.
+			</p>
+
+			<h2>What is deleted</h2>
+			<ul>
+				<li>Your account (email, name and user ID)</li>
+				<li>Your income, budgets, commitments and payments, logged spending and monthly summaries</li>
+				<li>Feedback you sent and its screenshots</li>
+			</ul>
+			<p>
+				Nothing is kept. Crash reports (not linked to your name or email) expire on their own within 30 days.
+			</p>
+		</div>
+
+		<footer class="post-end">
+			<a class="arrow-link" href={`${base}legal/buckt`}>← Privacy policy</a>
+		</footer>
+	</article>
+</Layout>
+
+<style>
+	.legal-body {
+		padding-top: 56px;
+		font-size: 17px;
+	}
+
+	.post-end {
+		max-width: var(--measure);
+		margin-top: 72px;
+		padding-top: 24px;
+		border-top: 1px solid var(--rule);
+	}
+</style>
